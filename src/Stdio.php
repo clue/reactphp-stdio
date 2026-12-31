@@ -128,6 +128,11 @@ class Stdio extends EventEmitter implements DuplexStreamInterface
             return !$this->ending;
         }
 
+        if (!is_string($data)) {
+            $this->handleError(new \UnexpectedValueException('Expected stream to receive string, but got ' . gettype($data)));
+            return false;
+        }
+
         $out = $data;
 
         $lastNewline = strrpos($data, "\n");

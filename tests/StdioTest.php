@@ -115,6 +115,21 @@ class StdioTest extends TestCase
         $this->assertTrue($stdio->write(''));
     }
 
+    public function testWriteWithInvalidTypeWillEmitErrorAndCloseAndNotWriteToOutput()
+    {
+        $input = $this->getMockBuilder('React\Stream\ReadableStreamInterface')->getMock();
+        $output = $this->getMockBuilder('React\Stream\WritableStreamInterface')->getMock();
+
+        $stdio = new Stdio($this->loop, $input, $output);
+
+        $output->expects($this->never())->method('write');
+
+        $stdio->on('error', $this->expectCallableOnceWith(new \UnexpectedValueException('Expected stream to receive string, but got array')));
+        $stdio->on('close', $this->expectCallableOnce());
+
+        $this->assertFalse($stdio->write(array()));
+    }
+
     public function testWriteWillClearReadlineWriteOutputAndRestoreReadline()
     {
         $input = $this->getMockBuilder('React\Stream\ReadableStreamInterface')->getMock();
@@ -407,6 +422,19 @@ class StdioTest extends TestCase
         $output->expects($this->once())->method('end');
 
         $stdio->end('test');
+    }
+
+    public function testEndWithInvalidTypeWillEmitErrorAndClose()
+    {
+        $input = $this->getMockBuilder('React\Stream\ReadableStreamInterface')->getMock();
+        $output = $this->getMockBuilder('React\Stream\WritableStreamInterface')->getMock();
+
+        $stdio = new Stdio($this->loop, $input, $output);
+
+        $stdio->on('error', $this->expectCallableOnceWith(new \UnexpectedValueException('Expected stream to receive string, but got array')));
+        $stdio->on('close', $this->expectCallableOnce());
+
+        $stdio->end(array());
     }
 
     public function testWriteAfterEndWillNotWriteToOutput()
